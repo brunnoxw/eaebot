@@ -1,0 +1,12 @@
+node_modules/
+src/dashboard/frontend/node_modules/
+src/dashboard/frontend/.next/
+.env.local
+.env.*.local
+.env
+bck.txt
+graphify-out/
+src/database/certificados/*.pem
+*.key
+src/assets/emojis/.sync.json
+.claude/settings.local.json

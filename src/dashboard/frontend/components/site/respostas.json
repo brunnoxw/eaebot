@@ -1,0 +1,400 @@
+{
+	"cenas": {
+		"ping": {
+			"so_voce": false,
+			"itens": [
+				{
+					"tipo": "caixa",
+					"cor": "#ffffff",
+					"itens": [
+						{
+							"tipo": "texto",
+							"texto": "## [[e:relogio]] Pong!"
+						},
+						{
+							"tipo": "linha"
+						},
+						{
+							"tipo": "texto",
+							"texto": "[[e:certo]] **Mensagem:** `84ms`\n[[e:info]] **API:** `42ms`"
+						}
+					]
+				}
+			]
+		},
+		"chat": {
+			"so_voce": false,
+			"itens": [
+				{
+					"tipo": "caixa",
+					"cor": "#ffffff",
+					"itens": [
+						{
+							"tipo": "texto",
+							"texto": "## [[e:msg]] Chat de ana\n**Este mês:** 1.204 mensagens · #3\n**No total:** 18.320 mensagens · #2"
+						},
+						{
+							"tipo": "linha"
+						},
+						{
+							"tipo": "texto",
+							"texto": "-# [[e:trofeu]] Próxima meta: 296 mensagens para [[@Ativo]]"
+						}
+					]
+				}
+			]
+		},
+		"tempocall": {
+			"so_voce": false,
+			"itens": [
+				{
+					"tipo": "caixa",
+					"cor": "#ffffff",
+					"itens": [
+						{
+							"tipo": "imagem",
+							"src": "/site/tempocall.webp",
+							"largura": 1100,
+							"altura": 807
+						},
+						{
+							"tipo": "texto",
+							"texto": "[[e:trofeu]] **Próxima meta:** 30 horas → [[@Ativo]]\n`███████░░░░░` 61% · faltam **11h 30m**"
+						}
+					]
+				}
+			]
+		},
+		"castigar": {
+			"so_voce": true,
+			"itens": [
+				{
+					"tipo": "caixa",
+					"cor": "#ffffff",
+					"itens": [
+						{
+							"tipo": "texto",
+							"texto": "> [[e:certo]] Castigo aplicado!"
+						},
+						{
+							"tipo": "linha"
+						},
+						{
+							"tipo": "texto",
+							"texto": "[[e:users]] **Membro:** [[@leo]]\n[[e:motivo]] **Motivo:** Flood no chat\n[[e:relogio]] **Tempo:** 1h\n[[e:lock]] **Cargos removidos:** 1\n[[e:data]] **Termina** [[t:em 1 hora]]"
+						}
+					]
+				}
+			]
+		},
+		"primeiradama": {
+			"so_voce": true,
+			"itens": [
+				{
+					"tipo": "caixa",
+					"cor": "#ffffff",
+					"itens": [
+						{
+							"tipo": "texto",
+							"texto": "## [[e:coroa]] Suas primeiras damas\nVocê está usando **1** de **3**."
+						},
+						{
+							"tipo": "linha"
+						},
+						{
+							"tipo": "texto",
+							"texto": "**1.** [[@ana]] · desde [[t:há 12 dias]]"
+						},
+						{
+							"tipo": "linha"
+						},
+						{
+							"tipo": "botoes",
+							"itens": [
+								{
+									"tipo": "botao",
+									"estilo": 3,
+									"texto": "Adicionar",
+									"emoji": "",
+									"inativo": false
+								},
+								{
+									"tipo": "botao",
+									"estilo": 4,
+									"texto": "Remover",
+									"emoji": "",
+									"inativo": false
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		"tell": {
+			"so_voce": false,
+			"itens": [
+				{
+					"tipo": "caixa",
+					"cor": "#ffffff",
+					"itens": [
+						{
+							"tipo": "imagem",
+							"src": "/site/tell.webp",
+							"largura": 1100,
+							"altura": 449
+						},
+						{
+							"tipo": "botoes",
+							"itens": [
+								{
+									"tipo": "botao",
+									"estilo": 2,
+									"texto": "3",
+									"emoji": "heart",
+									"inativo": false
+								},
+								{
+									"tipo": "botao",
+									"estilo": 2,
+									"texto": "Comentar",
+									"emoji": "",
+									"inativo": false
+								},
+								{
+									"tipo": "botao",
+									"estilo": 2,
+									"texto": "Ver comentários (0)",
+									"emoji": "",
+									"inativo": false
+								},
+								{
+									"tipo": "botao",
+									"estilo": 2,
+									"texto": "Denunciar",
+									"emoji": "",
+									"inativo": false
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		"tickets": {
+			"so_voce": false,
+			"itens": [
+				{
+					"tipo": "caixa",
+					"cor": "#ffffff",
+					"itens": [
+						{
+							"tipo": "texto",
+							"texto": "## 🎫 Central de Atendimento\nPrecisa de ajuda? Abra um ticket e fale com a equipe em uma conversa **privada**.\n\n• **Suporte** — Dúvidas e problemas\n• **Denúncias** — Conte o que aconteceu\n• **VIP** — Compra e renovação"
+						},
+						{
+							"tipo": "linha"
+						},
+						{
+							"tipo": "menu",
+							"texto": "Escolha o tipo de atendimento…",
+							"opcoes": [
+								{
+									"nome": "Suporte",
+									"descricao": "Dúvidas e problemas"
+								},
+								{
+									"nome": "Denúncias",
+									"descricao": "Conte o que aconteceu"
+								},
+								{
+									"nome": "VIP",
+									"descricao": "Compra e renovação"
+								}
+							]
+						},
+						{
+							"tipo": "texto",
+							"texto": "-# Abra apenas um ticket por assunto. Tickets sem resposta fecham sozinhos."
+						}
+					]
+				}
+			]
+		},
+		"boasvindas": {
+			"so_voce": false,
+			"itens": [
+				{
+					"tipo": "caixa",
+					"cor": "#ffffff",
+					"itens": [
+						{
+							"tipo": "texto",
+							"texto": "# [[e:star]] Bem-vindo(a), ana!"
+						},
+						{
+							"tipo": "texto",
+							"texto": "[[@ana]], que bom ter você em **Sala 7**! Agora somos **1.284** membros."
+						},
+						{
+							"tipo": "imagem",
+							"src": "/site/boasvindas.webp",
+							"largura": 1100,
+							"altura": 440
+						},
+						{
+							"tipo": "linha"
+						},
+						{
+							"tipo": "texto",
+							"texto": "**Comece por aqui**\n> [[e:pin]] Leia as regras do servidor\n> [[e:users]] Se apresente e conheça a galera\n> [[e:msg]] Dúvidas? Chame a staff"
+						},
+						{
+							"tipo": "texto",
+							"texto": "-# Conta criada [[t:há 11 anos]] · ID 100000000000000002"
+						}
+					]
+				}
+			]
+		},
+		"antinuke": {
+			"so_voce": false,
+			"itens": [
+				{
+					"tipo": "caixa",
+					"cor": "#ff7a7a",
+					"itens": [
+						{
+							"tipo": "texto",
+							"texto": "## Sala 7 - Anti-Nuke"
+						},
+						{
+							"tipo": "linha"
+						},
+						{
+							"tipo": "texto",
+							"texto": "### Canal criado sem permissão\n**[[e:staff]] Executor**\n[[@leo]]\n`100000000000000003`\n\n**[[e:info]] Alvo**\n`#raid`\n\n**[[e:protecao]] Resultado**\nCanal apagado · Punição: Cargos removidos (3)"
+						},
+						{
+							"tipo": "linha"
+						},
+						{
+							"tipo": "texto",
+							"texto": "-# [[t:24 de dezembro de 2026 às 19:35]]"
+						}
+					]
+				}
+			]
+		}
+	},
+	"cards": [
+		{
+			"nome": "eae",
+			"boasvindas": {
+				"src": "/site/card-eae-boasvindas.webp",
+				"largura": 900,
+				"altura": 360
+			},
+			"tell": {
+				"src": "/site/card-eae-tell.webp",
+				"largura": 900,
+				"altura": 368
+			},
+			"tempocall": {
+				"src": "/site/card-eae-tempocall.webp",
+				"largura": 900,
+				"altura": 660
+			}
+		},
+		{
+			"nome": "eae claro",
+			"boasvindas": {
+				"src": "/site/card-eae-claro-boasvindas.webp",
+				"largura": 900,
+				"altura": 360
+			},
+			"tell": {
+				"src": "/site/card-eae-claro-tell.webp",
+				"largura": 900,
+				"altura": 368
+			},
+			"tempocall": {
+				"src": "/site/card-eae-claro-tempocall.webp",
+				"largura": 900,
+				"altura": 660
+			}
+		},
+		{
+			"nome": "Contorno",
+			"boasvindas": {
+				"src": "/site/card-contorno-boasvindas.webp",
+				"largura": 900,
+				"altura": 360
+			},
+			"tell": {
+				"src": "/site/card-contorno-tell.webp",
+				"largura": 900,
+				"altura": 368
+			},
+			"tempocall": {
+				"src": "/site/card-contorno-tempocall.webp",
+				"largura": 900,
+				"altura": 660
+			}
+		},
+		{
+			"nome": "Aurora",
+			"boasvindas": {
+				"src": "/site/card-aurora-boasvindas.webp",
+				"largura": 900,
+				"altura": 360
+			},
+			"tell": {
+				"src": "/site/card-aurora-tell.webp",
+				"largura": 900,
+				"altura": 368
+			},
+			"tempocall": {
+				"src": "/site/card-aurora-tempocall.webp",
+				"largura": 900,
+				"altura": 660
+			}
+		},
+		{
+			"nome": "Oceano",
+			"boasvindas": {
+				"src": "/site/card-oceano-boasvindas.webp",
+				"largura": 900,
+				"altura": 360
+			},
+			"tell": {
+				"src": "/site/card-oceano-tell.webp",
+				"largura": 900,
+				"altura": 368
+			},
+			"tempocall": {
+				"src": "/site/card-oceano-tempocall.webp",
+				"largura": 900,
+				"altura": 660
+			}
+		},
+		{
+			"nome": "Doce",
+			"boasvindas": {
+				"src": "/site/card-doce-boasvindas.webp",
+				"largura": 900,
+				"altura": 360
+			},
+			"tell": {
+				"src": "/site/card-doce-tell.webp",
+				"largura": 900,
+				"altura": 368
+			},
+			"tempocall": {
+				"src": "/site/card-doce-tempocall.webp",
+				"largura": 900,
+				"altura": 660
+			}
+		}
+	]
+}
