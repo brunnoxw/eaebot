@@ -19,59 +19,14 @@ Proteção anti-nuke, moderação, tickets, sistemas sociais, VIP, staff e um ed
 
 </div>
 
----
-
-## Sumário
-
-1. [Visão geral](#visão-geral)
-2. [Arquitetura](#arquitetura)
-3. [Sistemas](#sistemas)
-4. [Editor de mensagens e cards](#editor-de-mensagens-e-cards)
-5. [Comandos](#comandos)
-6. [Começando](#começando)
-7. [Configuração](#configuração)
-8. [Permissões do painel](#permissões-do-painel)
-9. [Deploy](#deploy)
-10. [Atualizar](#atualizar)
-11. [Desenvolvimento](#desenvolvimento)
-12. [Segurança](#segurança)
-13. [Solução de problemas](#solução-de-problemas)
-14. [Autor](#autor)
-15. [Licença](#licença)
-
----
-
-## Visão geral
-
-O eaebot administra **um servidor de Discord por instalação** (definido em `ID_SERVIDOR`). São três partes no mesmo repositório:
-
-| Parte | Tecnologia | Responsabilidade |
-| --- | --- | --- |
-| **Bot** | Node.js, discord.js 14 | Comandos de barra, de prefixo e de contexto; eventos de proteção, moderação, voz e social |
-| **API** | Express 5, Mongoose 8 | Login com Discord (OAuth2 e JWT), controle de acesso, validação e os dados do painel |
-| **Painel** | Next.js 15, React 18, Tailwind CSS 3 | Configuração, prévias ao vivo, gráficos e operação do dia a dia |
-
-O bot e a API rodam no mesmo processo. O painel pode ser servido por ele ou hospedado à parte.
-
-**Princípios do projeto**
-
-- **Nada fixo no código.** As respostas do bot são editáveis: texto, botões, emojis, cores e imagens.
-- **Imagem é opcional.** Todo card pode ser desligado ou redesenhado no painel.
-- **Negar por padrão.** Uma rota da API sem regra de acesso só responde a donos.
-- **Resistente a reinício.** Botões e menus são identificados por `custom_id`, então continuam funcionando depois que o bot reinicia.
-
----
-
-## Arquitetura
+## Como funciona
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/diagramas/resumo-escuro.svg">
   <img src="docs/diagramas/resumo-claro.svg" alt="Como o eaebot funciona: comandos chegam pelo Discord ao bot, e ajustes chegam pelo painel à API. Os dois usam os mesmos sistemas de proteção, moderação, tickets, VIP, social e auditoria, e os dados ficam no MongoDB." width="100%">
 </picture>
 
-- **Bot e API são um programa só.** O que você muda no painel vale sem reiniciar.
-- **O painel pede, a API confere.** Cada pessoa entra com o Discord, e a API só aceita o que foi liberado para ela.
-- **O painel pode ficar em outro lugar.** Em produção, o recomendado é hospedar à parte. Veja `FRONTEND_SEPARADO` em [Configuração](#configuração).
+Cada instalação cuida de **um servidor**. O que você muda no painel vale na hora, sem reiniciar o bot.
 
 <details>
 <summary>Ver o diagrama completo do projeto</summary>
@@ -84,8 +39,6 @@ O bot e a API rodam no mesmo processo. O painel pode ser servido por ele ou hosp
 
 </details>
 
-### Banco de dados
-
 <details>
 <summary>Ver o diagrama do banco de dados</summary>
 <br>
@@ -97,137 +50,18 @@ O bot e a API rodam no mesmo processo. O painel pode ser servido por ele ou hosp
 
 </details>
 
-O diagrama mostra os campos principais das coleções mais importantes. As outras aparecem pelo nome, na área de cada uma. Os modelos completos ficam em `src/database/models`.
+## O que tem
 
-- **As ligações são por ID.** O MongoDB não tem chave estrangeira, então quem cuida delas é o código.
-- **IDs de membros, cargos e canais** são os do próprio Discord.
-- **Limpeza automática:** os registros de auditoria, o histórico do servidor e os períodos de tempo em call têm prazo para expirar.
-
-### Estrutura
-
-```text
-eaebot/
-├── src/
-│   ├── index.js               Liga o banco, a API e o bot, e inicia as tarefas periódicas
-│   ├── handlers/              Carregam os comandos e os eventos
-│   ├── comandos/
-│   │   ├── slash/             Comandos de barra, por categoria
-│   │   ├── message/           Comandos de prefixo
-│   │   ├── context/           Comandos do menu de contexto
-│   │   └── logica/            Regras compartilhadas entre barra e prefixo
-│   ├── eventos/               Reações ao Discord: proteção, logs, voz, tickets e social
-│   ├── utils/                 Regras dos sistemas, mensagens, cards e transcripts
-│   ├── database/
-│   │   ├── index.js           Conexão com o MongoDB
-│   │   └── models/            Modelos do Mongoose
-│   ├── assets/                Emojis do bot, logo e fonte
-│   └── dashboard/
-│       ├── app.js             API Express
-│       ├── sistemas.js        Lista de sistemas que ligam e desligam no Início
-│       ├── middlewares/       Validação do JWT
-│       ├── rbac/              Catálogo de permissões e verificação de acesso
-│       ├── rotas/             Endpoints
-│       └── frontend/          Painel Next.js
-│           ├── app/           Página inicial, comandos, login e painel
-│           ├── components/
-│           │   ├── ui/        Peças básicas
-│           │   ├── v2/        Editor de mensagens
-│           │   ├── site/      Seções da página inicial
-│           │   └── marca/     Logo e peças da identidade
-│           ├── hooks/         Login, configurações e atualização
-│           └── lib/           Chamadas à API
-└── docs/diagramas/            Diagramas deste README
-```
-
-Comandos, eventos, modelos e rotas são **carregados automaticamente** das suas pastas. Para criar um sistema novo, o caminho é:
-
-1. modelo em `src/database/models`;
-2. eventos em `src/eventos`;
-3. endpoints em `src/dashboard/rotas`;
-4. regra de acesso em `src/dashboard/rbac/catalogo.js`;
-5. chave de ligar e desligar em `src/dashboard/sistemas.js`;
-6. página em `src/dashboard/frontend/app/dashboard`, com o link em `components/Sidebar.tsx`.
-
----
-
-## Sistemas
-
-### Proteção
-
-| Sistema | O que faz |
+| Área | Sistemas |
 | --- | --- |
-| **Whitelist Global** | Uma lista única de usuários e cargos liberados nos sistemas de proteção que você marcar. Soma com a whitelist de cada sistema. |
-| **Anti-Nuke** | Bloqueia criação, edição e remoção de cargos, canais e figurinhas por quem não está liberado, com punição por tipo de ação. |
-| **Recriação** | Recria canais e cargos apagados indevidamente e mantém backups da estrutura, com restauração pelo painel. |
-| **Ações em Massa** | Detecta sequências de bans, kicks e castigos, pune quem executou e desfaz o que for possível. |
-| **Proteção do Servidor** | Barra bots, contas falsas, spam, excesso de menções e webhooks, com lista de isentos. |
-| **Proteção de Cargos** | Impede que cargos protegidos sejam dados manualmente, com avisos e punição. |
-| **Proteção de Voz** | Pune quem desconecta, move, silencia ou ensurdece membros sem permissão. |
-| **Bans e Blacklists** | Blacklist de membros e de cargos, limite de bans por cargo, ranking e relatórios. |
+| **Proteção** | Anti-nuke, ações em massa, recriação de canais e cargos, proteção de cargos e de voz, whitelist global |
+| **Moderação** | Moderação automática, bans, kicks, castigos, blacklists, logs e auditoria |
+| **Servidor** | Verificação, boas-vindas, autorole, cargos por botão, contadores, mensagens automáticas e calls |
+| **Suporte** | Tickets com departamentos, avaliação e transcript, migração e recrutamento |
+| **Social** | Tellonym, Instagram, influencers, famílias e primeira-dama |
+| **Staff e VIP** | Tempo em call, movimentação de chat, metas, rankings e VIP com expiração |
 
-### Servidor
-
-| Sistema | O que faz |
-| --- | --- |
-| **Boas-vindas e Adeus** | Mensagens de entrada, saída e DM, com card opcional. Espera as proteções agirem antes de receber alguém. |
-| **Moderação automática** | Flood, links, convites, caixa alta, zalgo, palavras e expressões regulares, com avisos e castigo. |
-| **Logs** | Mensagens, membros, cargos, canais, voz e moderação, em um canal por tipo ou agrupados. |
-| **Verificação** | Pedido de acesso com aprovação da equipe e suporte a códigos. |
-| **Cargos** | Autorole, cargos por botão, regras de quem dá qual cargo e hierarquia com limites (Panela). |
-| **Voz** | Call Control, com dono dinâmico e privacidade, calls criadas sob demanda e Unmute por botão ou call, com tempo de espera. |
-| **Contadores** | Canais que mostram números no nome, com formato livre e dentro do limite de renomeações do Discord. |
-| **Mensagens Automáticas** | Envio por intervalo ou em dias e horários fixos (horário de Brasília). |
-
-### Suporte
-
-| Sistema | O que faz |
-| --- | --- |
-| **Tickets** | Threads privadas com categorias, departamentos, transferência, prioridade, formulário de até 5 perguntas e horário de atendimento. |
-| **Encerramento** | Transcript em HTML, avaliação de 1 a 5 estrelas, log e fechamento por inatividade. |
-| **Ranking da equipe** | Atendidos, fechados, primeira resposta, nota e mensagens, por período e departamento, no painel e no Discord. |
-| **Migração e Recrutamento** | Migrações por ticket com convite rastreado e progresso ao vivo. Links pessoais, metas por cargo e ranking de recrutadores. |
-
-### Social
-
-| Sistema | O que faz |
-| --- | --- |
-| **Primeira Dama** | Adicionar e remover pelo comando ou pelo painel publicado no canal, com limite por cargo, anúncio, bloqueados e logs. |
-| **Tellonym** | Mensagens anônimas ou identificadas, como card ou texto, com aprovação, curtidas, comentários e filtros opcionais. |
-| **Famílias** | Criação, cargos e calls próprias, com ranking por tempo em call. |
-| **Instagram e Influencers** | Feed interno com posts, curtidas e comentários. A foto fica anexada na própria mensagem, sem CDN externa. |
-
-### Staff e VIP
-
-| Sistema | O que faz |
-| --- | --- |
-| **Tempo em Call** | Total, semana e mês, ranking que se atualiza sozinho, metas que dão cargos e card opcional em três variantes. |
-| **Movimentação de Chat** | Conta mensagens válidas, com proteção contra flood, metas por cargo e ranking mensal e geral. |
-| **VIP** | Tipos com duração, cargos e call próprios, renovação, aviso antes de vencer e expiração automática. |
-
-### Painel
-
-- **Início** com pendências, números do servidor, gráficos, ações rápidas e a chave de cada sistema.
-- **Mensagens do Bot**, onde ficam os textos, as respostas e os botões editáveis dos comandos.
-- **Emojis**, com envio de vários arquivos ou de uma pasta inteira.
-- **Permissões**, para liberar páginas e comandos por cargo ou usuário.
-- Tema escuro e claro, com layout para celular.
-
----
-
-## Editor de mensagens e cards
-
-Toda mensagem configurável usa o mesmo editor de **Components V2**: containers, textos, seções, galerias, separadores e botões, com arrastar e soltar ou edição em JSON.
-
-- **Prévia fiel ao Discord**, com os dados reais do servidor.
-- **Placeholders** por contexto, como `{usuario}`, `{servidor}` e `{membros}`.
-- **Emojis da aplicação** com `{emoji:nome}`.
-- **Ações do sistema** escolhidas em lista. O bot troca pelo identificador real no envio.
-- **Desfazer, refazer e restaurar padrão.**
-- **Validação no servidor.** Se um modelo salvo ficar inválido, o bot usa o padrão.
-
-Os **cards em imagem** (boas-vindas, Tellonym e tempo em call) têm editor próprio, com prévia ao vivo, modelos prontos, cores, fonte, fundo, textura, cantos, moldura, partes visíveis e textos. O padrão segue a identidade da eae.
-
----
+As mensagens do bot são editáveis no painel, com prévia e arrastar e soltar.
 
 ## Comandos
 
@@ -241,19 +75,13 @@ Os **cards em imagem** (boas-vindas, Tellonym e tempo em call) têm editor próp
 | **VIP** | `/vip` `/setvip` |
 | **Utilidades** | `/avatar` `/addemoji` `/ping` `/eval` |
 
-Os principais também funcionam com prefixo (`!` por padrão), e alguns aparecem no menu de contexto do usuário. Em **Permissões**, cada comando pode ser liberado, restrito ou desativado. O `/eval` só funciona para quem está em `DEVS`.
+Os principais também funcionam com prefixo (`!` por padrão).
 
----
+## Instalar
 
-## Começando
+Você precisa de [Node.js](https://nodejs.org/) 20 ou mais recente, MongoDB 6 ou mais recente e uma aplicação no [Discord Developer Portal](https://discord.com/developers/applications).
 
-### Requisitos
-
-- [Node.js](https://nodejs.org/) 20 ou mais recente
-- MongoDB 6 ou mais recente, local ou hospedado
-- Uma aplicação no [Discord Developer Portal](https://discord.com/developers/applications)
-
-### 1. Instale
+**1. Baixe o projeto**
 
 ```bash
 git clone https://github.com/brunnoxw/eaebot.git
@@ -261,37 +89,29 @@ cd eaebot
 npm run install:all
 ```
 
-### 2. Prepare a aplicação no Discord
+**2. Prepare o bot no Discord**
 
-1. Copie o **token** do bot e o **Client Secret**.
-2. Em **Bot**, ative as intents **Server Members** e **Message Content** e desmarque **Public Bot**.
-3. Em **OAuth2**, cadastre a URL de retorno (em desenvolvimento, `http://localhost/callback`).
-4. Convide o bot com os escopos `bot` e `applications.commands`. **Administrador** é o caminho mais simples. Sem ele, o bot precisa ao menos gerenciar servidor, cargos, canais, mensagens e tópicos privados.
-5. Deixe o cargo do bot **acima** dos cargos que ele vai dar ou proteger.
+- Em **Bot**, copie o token, ative **Server Members** e **Message Content** e desmarque **Public Bot**.
+- Em **OAuth2**, copie o Client Secret e cadastre a URL de retorno `http://localhost/callback`.
+- Convide o bot com os escopos `bot` e `applications.commands` e a permissão de **Administrador**.
+- Deixe o cargo do bot acima dos cargos que ele vai dar ou proteger.
 
-### 3. Configure e inicie
+**3. Crie os arquivos de configuração e preencha os dois**
 
 ```bash
 cp .env.example .env.local
 cp src/dashboard/frontend/.env.example src/dashboard/frontend/.env.local
+```
+
+**4. Inicie**
+
+```bash
 npm run dev:all
 ```
 
-A API sobe em `http://localhost:80` e o painel em `http://localhost:3000`. Entre com uma conta listada em `DEVS`.
-
-### 4. Primeiros passos no painel
-
-1. **Permissões**: libere o acesso da equipe.
-2. **Whitelist Global**: cadastre quem passa livre pelas proteções.
-3. **Início**: ligue os sistemas que vai usar e configure cada um.
-
----
+O painel abre em `http://localhost:3000`. Entre com uma conta listada em `DEVS`, libere a equipe em **Permissões** e ligue os sistemas no **Início**.
 
 ## Configuração
-
-O bot lê `.env.local` quando o arquivo existe. Caso contrário, usa `.env`.
-
-### Bot e API
 
 | Variável | Obrigatória | Descrição |
 | --- | :---: | --- |
@@ -310,43 +130,19 @@ O bot lê `.env.local` quando o arquivo existe. Caso contrário, usa `.env`.
 | `FRONTEND_SEPARADO` | não | Com `true`, o painel roda fora do processo do bot. Para servir tudo junto, deixe vazia |
 | `FRONTEND_URL` e `API_URL` | não | Endereços públicos do painel e da API |
 
-Para gerar um segredo:
+Gere cada segredo com:
 
 ```bash
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-### Painel
+No `.env.local` do painel, informe o endereço da API (`NEXT_PUBLIC_BACKEND_URL` e `NEXT_PUBLIC_API_URL`) e o ID do servidor (`NEXT_PUBLIC_GUILD_ID`).
 
-| Variável | Descrição |
-| --- | --- |
-| `NEXT_PUBLIC_BACKEND_URL` e `NEXT_PUBLIC_API_URL` | Endereço da API |
-| `NEXT_PUBLIC_GUILD_ID` | ID do servidor |
+Se o MongoDB exigir certificado, coloque o `.pem` em `src/database/certificados/`.
 
-### MongoDB com certificado
+## Hospedar
 
-Se o banco exigir TLS com certificado de cliente, coloque o `.pem` em `src/database/certificados/`. A pasta fica fora do Git.
-
----
-
-## Permissões do painel
-
-O acesso é controlado no servidor, rota por rota, a partir do catálogo em `src/dashboard/rbac/catalogo.js`.
-
-- As permissões são dadas a **cargos** ou **usuários**.
-- Quem gerencia permissões só concede as que já tem.
-- Permissões sensíveis, como Anti-Nuke e Whitelist Global, aparecem destacadas.
-- Quem está em `DEVS` tem acesso total.
-
----
-
-## Deploy
-
-### Square Cloud
-
-O repositório inclui `squarecloud.config` e `squarecloud.ignore` para o bot, e um `squarecloud.config` próprio para o painel. Em produção, hospede o painel à parte e aponte `NEXT_PUBLIC_BACKEND_URL` para a API.
-
-### VPS com PM2
+Em uma VPS, com [PM2](https://pm2.keymetrics.io/):
 
 ```bash
 npm run install:all
@@ -355,15 +151,11 @@ pm2 start src/index.js --name eaebot
 pm2 start "npm run start:frontend" --name eaebot-painel
 ```
 
-Use HTTPS na frente da API e do painel e ajuste `REDIRECT_URI`, `FRONTEND_URL` e `API_URL` para os endereços públicos.
-
----
+Use HTTPS e troque `REDIRECT_URI`, `FRONTEND_URL`, `API_URL` e os endereços do painel pelos públicos. Para a Square Cloud, os arquivos `squarecloud.config` do bot e do painel já estão prontos.
 
 ## Atualizar
 
-O bot consulta o GitHub a cada 6 horas. Quando sai uma versão nova, os donos em `DEVS` são avisados uma vez por dia por DM, no painel e no terminal. O aviso por DM pode ser desligado em **Configurações**.
-
-Para atualizar, pare o bot e rode na pasta do projeto:
+Quando sai uma versão nova, o bot avisa os donos por DM, no painel e no terminal. Pare o bot, rode e ligue de novo:
 
 ```bash
 git pull
@@ -371,51 +163,9 @@ npm run install:all
 npm run build:frontend
 ```
 
-O último comando só é necessário em produção. Depois, ligue o bot de novo.
+Suas configurações ficam no banco e no `.env.local`, que não são alterados. Veja se o `.env.example` ganhou alguma variável nova.
 
-- As configurações ficam no banco e no `.env`, que o `git pull` não altera.
-- Confira se o `.env.example` ganhou alguma variável nova.
-- Se você mudou o código, guarde suas alterações antes com `git stash` e recupere depois com `git stash pop`.
-- Se baixou o projeto em ZIP, baixe o novo em uma pasta separada e copie para ela seu `.env.local` (ou `.env`), o do painel e, se usar, a pasta `src/database/certificados`.
-
-### Publicar uma versão
-
-1. Aumente `version` no `package.json`, faça o commit e envie.
-2. No GitHub, abra **Releases → Draft a new release**, crie a tag com o mesmo número (`v1.1.0`) e descreva o que mudou.
-
-O aviso só sai para releases publicados. Rascunhos e pré-lançamentos são ignorados.
-
----
-
-## Desenvolvimento
-
-| Comando | O que faz |
-| --- | --- |
-| `npm run dev:all` | Bot, API e painel com recarga automática |
-| `npm run dev` | Só bot e API |
-| `npm run dev:frontend` | Só o painel |
-| `npm start` | Bot e API em produção |
-| `npm run build:frontend` | Build do painel |
-| `npm run check:ci` | Lint e formatação com Biome |
-
-O GitHub Actions executa as verificações a cada envio e pull request, conforme `.github/workflows/ci.yml`.
-
-### Identidade visual
-
-A interface segue a identidade **eae**: preto e branco, cantos retos, linhas de 1px, Inter nos textos e JetBrains Mono em números, rótulos e comandos. As cores ficam em `app/globals.css`, os componentes da marca em `components/marca` e o padrão dos cards em `src/utils/visualCard.js`.
-
----
-
-## Segurança
-
-- Não envie `.env`, certificados ou chaves para o repositório. O `.gitignore` já cobre esses arquivos.
-- Troque imediatamente qualquer credencial que tenha vazado, mesmo que o commit já tenha sido apagado.
-- Limite `DEVS` a quem precisa de acesso total.
-- Ao encontrar uma falha, abra uma [issue](https://github.com/brunnoxw/eaebot/issues) sem detalhes sensíveis e peça um contato privado.
-
----
-
-## Solução de problemas
+## Problemas comuns
 
 <details>
 <summary><strong>"Acesso negado" depois do login</strong></summary>
@@ -445,8 +195,6 @@ Inicie com `ENVIAR_EMOJIS_APP=true` ou envie os arquivos pela página **Emojis**
 
 </details>
 
----
-
 ## Autor
 
 <div align="center">
@@ -462,8 +210,6 @@ Inicie com `ENVIAR_EMOJIS_APP=true` ou envie os arquivos pela página **Emojis**
 
 </div>
 
----
-
 ## Licença
 
-Distribuído sob a licença ISC. Veja [LICENSE](LICENSE).
+ISC. Veja [LICENSE](LICENSE).
