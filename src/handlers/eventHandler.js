@@ -1,5 +1,6 @@
 const fs = require("fs");
 const path = require("path");
+const { log } = require("../terminal");
 
 module.exports = (client) => {
 	const basePath = path.join(__dirname, "../..");
@@ -16,7 +17,7 @@ module.exports = (client) => {
 			const evento = require(path.join(eventosDir, arquivo));
 
 			if (!evento.name || typeof evento.execute !== "function") {
-				console.log(`${erro} Evento inválido: ${destaque(arquivo)}.`);
+				log.erro("bot", `O evento ${arquivo} não tem name ou execute`);
 				continue;
 			}
 
@@ -28,11 +29,9 @@ module.exports = (client) => {
 
 			client.events.set(evento.name, evento);
 		} catch (e) {
-			console.log(
-				`${erro} Falha ao carregar o evento ${destaque(arquivo)}: ${e.message}`
-			);
+			log.erro("bot", `Não consegui carregar o evento ${arquivo}`, e);
 		}
 	}
 
-	console.log(`${ok} ${client.events.size} eventos carregados.`);
+	log.detalhe("bot", `${arquivos.length} arquivos de eventos carregados`);
 };

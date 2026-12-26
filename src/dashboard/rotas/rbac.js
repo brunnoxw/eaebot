@@ -1,3 +1,4 @@
+const { log } = require("../../terminal");
 const router = require("express").Router();
 const Permissao = require("../../database/models/permissao");
 const { CATALOGO, CATEGORIAS } = require("../rbac/catalogo");
@@ -315,8 +316,9 @@ router.put("/api/rbac/permissoes/:tipo/:alvoId", async (req, res) => {
 		}
 		invalidarCache();
 
-		console.log(
-			`[RBAC] 🔐 ${editor.userId} alterou ${tipo} ${alvoId}: [${antes.join(", ")}] → [${novas.join(", ")}]`
+		log.info(
+			"permissões",
+			`${req.user?.nome || editor.userId} alterou ${tipo} ${alvoId}: [${antes.join(", ")}] → [${novas.join(", ")}]`
 		);
 
 		res.json({
@@ -362,7 +364,7 @@ router.put("/api/rbac/comandos", async (req, res) => {
 		for (const chave of lista) {
 			await comandosRbac.definirModo(chave, modo, editor.userId);
 		}
-		console.log(`[RBAC] 🔐 ${editor.userId} definiu ${lista.length} comando(s) como ${modo}`);
+		log.info("permissões", `${req.user?.nome || editor.userId} definiu ${lista.length} comando(s) como ${modo}`);
 
 		const nomes = { padrao: "padrão", restrito: "restrito", desativado: "desativado" };
 		res.json({
@@ -399,7 +401,7 @@ router.put("/api/rbac/comandos/:chave", async (req, res) => {
 		}
 
 		await comandosRbac.definirModo(chave, modo, editor.userId);
-		console.log(`[RBAC] 🔐 ${editor.userId} definiu o comando ${chave} como ${modo}`);
+		log.info("permissões", `${req.user?.nome || editor.userId} definiu o comando ${chave} como ${modo}`);
 
 		const nomes = { padrao: "padrão", restrito: "restrito", desativado: "desativado" };
 		res.json({

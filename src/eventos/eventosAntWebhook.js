@@ -1,3 +1,4 @@
+const { log } = require("../terminal");
 const { Events, AuditLogEvent } = require("discord.js");
 const { buscarEntrada } = require("../utils/auditoria");
 const { ehWhitelistGlobal } = require("../utils/whitelistGlobal");
@@ -64,8 +65,9 @@ module.exports = {
 							`[Anti-Webhook] Falha ao deletar webhook criado por ${executor.tag} (${executor.id})`
 						);
 					} else {
-						console.log(
-							`[Anti-Webhook] Webhook deletado com sucesso! Criado por ${executor.tag} (${executor.id})`
+						log.info(
+							"anti-webhook",
+							`Apaguei um webhook criado por ${executor.tag}`
 						);
 					}
 				}
@@ -110,8 +112,9 @@ module.exports = {
 							return false;
 						});
 						if (webhookRevertido) {
-							console.log(
-								`[Anti-Webhook] Webhook revertido com sucesso! Editado por ${executor.tag} (${executor.id})`
+							log.info(
+								"anti-webhook",
+								`Desfiz a edição de um webhook feita por ${executor.tag}`
 							);
 						}
 					}
@@ -122,8 +125,9 @@ module.exports = {
 								`[Anti-Webhook] Falha ao reverter E deletar webhook editado por ${executor.tag} (${executor.id})`
 							);
 						} else {
-							console.log(
-								`[Anti-Webhook] Webhook deletado (não foi possível reverter). Editado por ${executor.tag} (${executor.id})`
+							log.aviso(
+								"anti-webhook",
+								`Apaguei um webhook editado por ${executor.tag}, porque não deu para desfazer`
 							);
 						}
 					}

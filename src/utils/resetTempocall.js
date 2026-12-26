@@ -1,3 +1,4 @@
+const { log } = require("../terminal");
 const DIA_MS = 24 * 60 * 60 * 1000;
 const DIAS = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
 
@@ -31,7 +32,7 @@ async function verificarReset(client, fuso, agora = new Date()) {
 	await zerar();
 	await client.database.tempocallconfig.updateOne({ guildID: config.guildID }, { $set: { "reset_automatico.ultimo_reset": agora } });
 	await aoSalvarConfig();
-	console.log("[TEMPOCALL] Reset automático executado.");
+	log.info("tempo-call", "Zerei o tempo em call, como programado");
 	return true;
 }
 

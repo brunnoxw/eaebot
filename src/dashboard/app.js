@@ -4,6 +4,7 @@ const session = require("express-session");
 const crypto = require("crypto");
 const path = require("path");
 const fs = require("fs");
+const { log, passo, endereco, parar } = require("../terminal");
 const dev = process.env.NODE_ENV !== "production";
 const pastaFrontend = path.join(__dirname, "frontend");
 const usarNextJSInterno =
@@ -17,19 +18,12 @@ function carregarNext() {
 	handle = appNext.getRequestHandler();
 }
 const porta = process.env.PORT || 80;
-const write_original = process.stdout.write.bind(process.stdout);
 
 const SESSION_SECRET =
 	process.env.SESSION_SECRET || crypto.randomBytes(32).toString("hex");
 
-process.stdout.write = (chunk, encoding, callback) => {
-	const str = chunk.toString();
-	if (str.match(/\b(Compiling|Compiled|GET|POST|PUT|DELETE)\b\/?/)) {
-		return true;
-	}
-	return write_original(chunk, encoding, callback);
-};
 module.exports = async function iniciarDashboard(client) {
+	passo("api").andando("carregando");
 	const app = express();
 	app.locals.client = client;
 	app.set("trust proxy", 1);
@@ -41,14 +35,6 @@ module.exports = async function iniciarDashboard(client) {
 	}
 	app.use(express.json({ limit: "2mb" }));
 	app.use(express.urlencoded({ extended: true }));
-
-	console.log("[APP] 🔐 Configurando sessão...");
-	console.log(
-		"[APP] 🔑 SESSION_SECRET:",
-		SESSION_SECRET ? "✅ Definido" : "❌ Não definido"
-	);
-	console.log("[APP] 🌍 NODE_ENV:", process.env.NODE_ENV);
-	console.log("[APP] 🍪 Cookie secure:", process.env.NODE_ENV === "production");
 
 	app.use(
 		session({
@@ -113,10 +99,11 @@ module.exports = async function iniciarDashboard(client) {
 	app.use("/views", express.static(path.join(__dirname, "views")));
 
 	const rotasPath = path.join(__dirname, "rotas");
+	let rotas = 0;
 	if (fs.existsSync(rotasPath)) {
 		fs.readdirSync(rotasPath).forEach((arq) => {
-			console.log(`[APP] 🚛 Carregando rota: ${arq}`);
 			app.use("/", require(path.join(rotasPath, arq)));
+			rotas++;
 		});
 	}
 	if (usarNextJSInterno && !fs.existsSync(path.join(pastaFrontend, "node_modules"))) {
@@ -127,10 +114,7 @@ module.exports = async function iniciarDashboard(client) {
 				shell: true,
 			});
 		} catch (e) {
-			console.log(
-				`${erro} Não foi possivel instalar as dependências do frontend, erro: ${destaque(e.message)}.`
-			);
-			process.exit();
+			parar({ sistema: "painel", etapa: "api", titulo: "Não consegui instalar as dependências do painel", erro: e, dica: "Rode npm run install:all e inicie de novo." });
 		}
 	}
 	if (usarNextJSInterno) {
@@ -162,17 +146,23 @@ module.exports = async function iniciarDashboard(client) {
 	}
 	const host = process.env.NODE_ENV === "production" ? "0.0.0.0" : "127.0.0.1";
 
-	if (client.isReady?.()) {
-		app.listen(porta, host, async () => {
-			console.log(`${ok} Dashboard iniciada na porta ${porta} (${host}).`);
+	const abrir = () => {
+		app.listen(porta, host, async (e) => {
+			if (e) {
+				passo("api").falhou(`porta ${porta} indisponível`);
+				log.erro("api", `Não consegui abrir a porta ${porta}`, e);
+				return;
+			}
+			const local = `http://localhost${String(porta) === "80" ? "" : `:${porta}`}`;
+			passo("api").ok(`${rotas} rotas`);
+			if (usarNextJSInterno) endereco("Painel", local);
+			else {
+				if (process.env.EAEBOT_TERMINAL !== "1" && process.env.FRONTEND_URL) endereco("Painel", process.env.FRONTEND_URL);
+				endereco("API", local);
+			}
 			await fetch(`http://127.0.0.1:${porta}`).catch(() => {});
 		});
-	} else {
-		client.once("clientReady", () => {
-			app.listen(porta, host, async () => {
-				console.log(`${ok} Dashboard iniciada na porta ${porta} (${host}).`);
-				await fetch(`http://127.0.0.1:${porta}`).catch(() => {});
-			});
-		});
-	}
+	};
+	if (client.isReady?.()) abrir();
+	else client.once("clientReady", abrir);
 };

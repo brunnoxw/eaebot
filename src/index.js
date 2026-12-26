@@ -1,47 +1,36 @@
 const fs = require("fs");
 const path = require("path");
+const { log, passo, diagnosticar, parar, instalar } = require("./terminal");
+const { textoLimpo } = require("./terminal/diagnostico");
+instalar({
+  config: "Configuração",
+  banco: "Banco",
+  discord: "Discord",
+  comandos: "Comandos",
+  api: "API",
+  diagnostico: "Diagnóstico",
+});
+passo("config").andando();
 const envLocalPath = path.join(__dirname, "..", ".env.local");
-if (fs.existsSync(envLocalPath)) {
-  console.log("🔧 Carregando configurações de desenvolvimento (.env.local)");
-  require("dotenv").config({ path: envLocalPath });
+const usarEnvLocal = fs.existsSync(envLocalPath);
+if (usarEnvLocal) {
+  require("dotenv").config({ path: envLocalPath, quiet: true });
 } else {
-  console.log("🚀 Carregando configurações de produção (.env)");
-  require("dotenv").config();
+  require("dotenv").config({ quiet: true });
   process.env.NODE_ENV ??= "production";
   process.env.FRONTEND_SEPARADO ??= "true";
 }
 require("./utils/functions");
-process.on("uncaughtException", (error) => {
-  console.error(`${erro} [UNCAUGHT EXCEPTION] Erro não tratado:`, error);
-  console.error(error.stack);
-});
-process.on("unhandledRejection", (reason, promise) => {
-  console.error(
-    `${erro} [UNHANDLED REJECTION] Promise rejeitada não tratada:`,
-    reason
-  );
-  console.error("Promise:", promise);
-});
-process.on("warning", (warning) => {
-  if (modo_verbose) {
-    console.warn(`${carregando} [WARNING]:`, warning.name, warning.message);
-  }
-});
-console.log(`${carregando} Verificando variáveis de ambiente...`);
-const varsCriticas = [
-  "TOKEN",
-  "DATABASE",
-  "ID_SERVIDOR",
-  "ID_BOT",
-];
-const varsEncontradas = varsCriticas.filter((v) => process.env[v]);
-const varsFaltando = varsCriticas.filter((v) => !process.env[v]);
-if (varsEncontradas.length > 0) {
-  console.log(`${ok} Variáveis encontradas: ${varsEncontradas.join(", ")}`);
+const faltando = ["TOKEN", "DATABASE", "ID_SERVIDOR", "ID_BOT"].filter((v) => !process.env[v]);
+if (faltando.length > 0) {
+  parar({
+    etapa: "config",
+    resumo: `falta ${faltando.join(", ")}`,
+    titulo: `Falta preencher ${faltando.join(", ")}`,
+    dica: "No seu PC, copie o .env.example para .env.local e preencha. Na hospedagem, use o .env ou as variáveis de ambiente.",
+  });
 }
-if (varsFaltando.length > 0) {
-  console.log(`${erro} Variáveis faltando: ${varsFaltando.join(", ")}`);
-}
+passo("config").ok(usarEnvLocal ? ".env.local" : ".env");
 process.title = "eaebot";
 const {
   Client,
@@ -94,6 +83,10 @@ const client = new Client({
   },
 });
 client.setMaxListeners(0);
+if (process.env.ENVIAR_EMOJIS_APP === "true") passo("emojis", "Emojis").espera();
+client.on(Events.Error, (e) => log.erro("discord", "Erro na conexão com o Discord", e));
+client.on(Events.ShardReconnecting, () => log.aviso("discord", "A conexão caiu, reconectando"));
+client.on(Events.ShardResume, () => log.info("discord", "Conexão restabelecida"));
 require("./utils/autoria").instalar(client);
 client.commands = new Collection();
 client.mcommands = new Collection();
@@ -113,17 +106,16 @@ if (fs.existsSync(contextPath)) {
   client.ccategories = [];
 }
 client.once(Events.ClientReady, async () => {
-  console.log(
-    `${ok} Bot iniciado como ${client.user.username} - ${client.user.id}.`
-  );
   if (typeof setEmojiClient === "function") {
     setEmojiClient(client);
   }
   if (process.env.ID_BOT !== client.user.id) {
-    console.log(
-      `${erro} O ID_BOT da ENV não corresponde ao ID do Bot da token atual. Corrija e tente novamente.`
-    );
-    process.exit();
+    parar({
+      sistema: "discord",
+      etapa: "discord",
+      titulo: "O ID_BOT não é o do bot desse TOKEN",
+      dica: `Use ID_BOT=${client.user.id} no .env.local ou troque o TOKEN.`,
+    });
   }
   const app = await fetch("https://discord.com/api/applications/@me", {
     headers: {
@@ -131,48 +123,48 @@ client.once(Events.ClientReady, async () => {
     },
   }).then((_) => _.json());
   if (app.bot_public) {
-    console.log(
-      `${erro} O bot está público, vá até ${destaque(
-        `https://discord.com/developers/applications/${client.user.id}/bot`
-      )} e desmarque o "PUBLIC BOT". mantenha o bot apenas no servidor indicado na ENV.`
-    );
-    process.exit();
+    parar({
+      sistema: "discord",
+      etapa: "discord",
+      titulo: "O bot está público",
+      dica: `Desmarque Public Bot em https://discord.com/developers/applications/${client.user.id}/bot e deixe o bot só no seu servidor.`,
+    });
   }
   if (typeof app.redirect_uris?.[0] !== "string") {
-    console.log(
-      `${erro} Você ainda não configurou o OAuth2 do Bot, volte e leia o tutorial do README em ${destaque(
-        "https://github.com/brunnoxw/eaebot/blob/main/README.md"
-      )}`
-    );
-    process.exit();
+    parar({
+      sistema: "discord",
+      etapa: "discord",
+      titulo: "Falta a URL de retorno do login",
+      dica: `Cadastre o valor de REDIRECT_URI em https://discord.com/developers/applications/${client.user.id}/oauth2`,
+    });
   }
   if (process.env.ENVIAR_EMOJIS_APP === "true") {
     await client.application.fetch();
     const { sincronizarEmojisApp, religarPaineis } = require("./utils/emojisApp");
-    await sincronizarEmojisApp(client, { aoTrocar: buildEmojiCache }).catch((e) =>
-      console.log(`${erro} Erro ao sincronizar os emojis: ${e.message}`)
-    );
-    await religarPaineis(client).catch((e) =>
-      console.log(`${erro} Erro ao atualizar os emojis dos painéis: ${e.message}`)
-    );
+    passo("emojis").andando("conferindo");
+    const emojis = await sincronizarEmojisApp(client, { aoTrocar: buildEmojiCache }).catch((e) => {
+      log.erro("emojis", "Erro ao sincronizar os emojis", e);
+      return null;
+    });
+    await religarPaineis(client).catch((e) => log.erro("emojis", "Erro ao atualizar os emojis dos painéis", e));
     if (typeof buildEmojiCache === "function") {
       buildEmojiCache();
     }
-    console.log(client.emoji);
-  }
-  if (!process.env.ID_SERVIDOR) {
-    console.log(`${erro} ID do servidor não encontrado no ENV, saindo...`);
-    process.exit();
+    if (!emojis) passo("emojis").aviso("não sincronizou");
+    else if (emojis.falhas) passo("emojis").aviso(`${emojis.falhas} não foram enviados`);
+    else passo("emojis").ok(emojis.enviados ? `${emojis.enviados} enviados` : "em dia");
   }
   const guild = client.guilds.cache.get(process.env.ID_SERVIDOR);
   if (!guild) {
-    console.log(
-      `${erro} Não estou no servidor definido na ENV, me convide pra lá com este link primeiro: ${destaque(
-        `https://discord.com/oauth2/authorize?client_id=${client.user.id}&scope=bot&permissions=8`
-      )}`
-    );
-    process.exit();
+    parar({
+      sistema: "discord",
+      etapa: "discord",
+      titulo: "O bot não está no servidor do ID_SERVIDOR",
+      dica: `Convide por https://discord.com/oauth2/authorize?client_id=${client.user.id}&scope=bot&permissions=8`,
+    });
   }
+  passo("discord").ok(`${client.user.username} em ${textoLimpo(guild.name) || guild.id}`);
+  diagnosticar({ client, guild, db: require("mongoose").connection.db });
   let servidor = await client.database.servidor.findOne({
     guildID: process.env.ID_SERVIDOR,
   });
@@ -185,7 +177,7 @@ client.once(Events.ClientReady, async () => {
   const { verificarMutesExpirados } = require("./utils/antispam");
   const verificarMutesPersistentes = () =>
     verificarMutesExpirados(client, guild).catch((e) =>
-      console.log(`${erro} Erro ao verificar mutes do Anti-Spam: ${e.message}`)
+      log.erro("proteção", "Erro ao verificar os mutes do anti-spam", e)
     );
   verificarMutesPersistentes();
   setInterval(verificarMutesPersistentes, 60 * 1000);
@@ -197,7 +189,7 @@ client.once(Events.ClientReady, async () => {
       try {
         await fn();
       } catch (e) {
-        console.error(`[${nome}] Erro:`, e?.message || e);
+        log.erro(nome, "Erro na verificação automática", e instanceof Error ? e : new Error(String(e)));
       } finally {
         rodando = false;
       }
@@ -251,7 +243,7 @@ client.once(Events.ClientReady, async () => {
   await client.database.bot
     .obterConfig(client.user.id)
     .then((config) => configBot.aplicarConfig(client, config))
-    .catch((e) => console.error("[CONFIG] Erro ao aplicar as configurações do bot:", e.message));
+    .catch((e) => log.erro("configurações", "Erro ao aplicar as configurações do bot", e));
   require("./utils/atualizacao").iniciar(client);
   const { verificarReset } = require("./utils/resetTempocall");
   const verificarResetTempocall = semSobreposicao("TEMPOCALL_RESET", () =>
@@ -263,14 +255,7 @@ client.once(Events.ClientReady, async () => {
   iniciarVerificacaoVips(client);
   const { conferirDonos } = require("./utils/familiaDono");
   conferirDonos(client.guilds.cache.get(process.env.ID_SERVIDOR)).catch((e) =>
-    console.error("[FAMILIA] Erro ao conferir os donos:", e.message)
-  );
-  console.log(`${ok} Sistema de verificação VIP iniciado com sucesso.`);
-  console.log(
-    `${ok} Sistema de ranking de famílias carregado (evento ClientReady).`
-  );
-  console.log(
-    `${ok} Sistema de reset automático de Tempo Call iniciado com sucesso.`
+    log.erro("família", "Erro ao conferir os donos", e)
   );
   const verificarBlacklist = semSobreposicao("BLACKLIST", async () => {
     const blacklist = await client.database.blacklist
@@ -305,7 +290,7 @@ client.once(Events.ClientReady, async () => {
   verificarBlacklist();
   setInterval(verificarBlacklist, 30 * 1000);
   const { descartarInvalidos, finalizarExpirados } = require("./utils/castigo");
-  await descartarInvalidos(client.database.castigo).catch((e) => console.error("[CASTIGO] Erro ao descartar castigos inválidos:", e?.message || e));
+  await descartarInvalidos(client.database.castigo).catch((e) => log.erro("castigo", "Erro ao descartar castigos inválidos", e));
   const verificarCastigosExpirados = semSobreposicao("CASTIGO", () => finalizarExpirados(client));
   verificarCastigosExpirados();
   setInterval(verificarCastigosExpirados, 10 * 1000);
@@ -317,26 +302,17 @@ client.once(Events.ClientReady, async () => {
 });
 module.exports = client;
 (async () => {
-  if (!process.env.TOKEN) {
-    console.log(`${erro} Token do Bot não encontrada no ENV, saindo...`);
-    process.exit();
-  }
   await carregarDatabase(client).then(async () => {
-    require("./dashboard/app")(client);
+    require("./dashboard/app")(client).catch((e) => {
+      const semLogin = ["CLIENT_SECRET", "SCOPES", "REDIRECT_URI"].filter((v) => !process.env[v]);
+      passo("api").falhou("não iniciou");
+      log.erro("api", "A API do painel não iniciou", e, semLogin.length ? `Preencha ${semLogin.join(", ")} no .env.local.` : null);
+    });
     require("./handlers/commandHandler")(client);
     require("./handlers/eventHandler")(client);
+    passo("discord").andando("conectando");
     await client.login(process.env.TOKEN).catch((e) => {
-      const motivos = {
-        TokenInvalid: "Token inválida",
-        ECONNREFUSED: "Falta de internet",
-        ENOTFOUND: "Falta de internet",
-      };
-      console.log(
-        `${erro} Erro ao conectar com a Token do Bot, motivo: ${destaque(
-          motivos[e.code] || e.message
-        )}.`
-      );
-      process.exit();
+      parar({ sistema: "discord", etapa: "discord", titulo: "Não consegui entrar no Discord", erro: e, tentarDeNovo: !["TokenInvalid", "DisallowedIntents"].includes(e.code) });
     });
   });
 })();

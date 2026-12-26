@@ -8,6 +8,7 @@ const {
 	MediaGalleryBuilder,
 	MediaGalleryItemBuilder,
 } = require("discord.js");
+const { log } = require("../terminal");
 const cacheManager = require("../utils/cache");
 const { corLog } = require("../utils/coresLog");
 const CANAL_BACKUP_IMAGENS = "1327149010318000172";
@@ -34,8 +35,9 @@ const sendLogContainer = async (
 	try {
 		const channel = guild.channels.cache.get(channelId);
 		if (!channel) {
-			console.log(
-				`[LOGS] Canal de logs (${channelId}) não encontrado no servidor ${guild.name}!`
+			log.aviso(
+				"logs",
+				`O canal de logs (${channelId}) não existe mais. Escolha outro no painel`
 			);
 			return;
 		}
@@ -44,8 +46,9 @@ const sendLogContainer = async (
 				.permissionsFor(guild.members.me)
 				.has(["SendMessages", "EmbedLinks"])
 		) {
-			console.log(
-				`[LOGS] Sem permissão para enviar logs no canal ${channel.name} (${guild.name})!`
+			log.aviso(
+				"logs",
+				`Sem permissão para enviar logs em #${channel.name}`
 			);
 			return;
 		}

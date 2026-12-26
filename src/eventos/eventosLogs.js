@@ -6,6 +6,7 @@ const {
 	MessageFlags,
 	PermissionsBitField,
 } = require("discord.js");
+const { log } = require("../terminal");
 const { buscarEntrada } = require("../utils/auditoria");
 const { lerMarca } = require("../utils/autoria");
 const { detectarDesconexao } = require("../utils/desconexoes");
@@ -32,8 +33,9 @@ const sendLogContainer = async (guild, container) => {
 		const channel = guild.channels.cache.get(LOG_CHANNEL_ID);
 		if (!channel) {
 			if (!loggedMissingChannels.has(guild.id)) {
-				console.log(
-					`[LOGS] Canal de logs (${LOG_CHANNEL_ID}) não encontrado no servidor ${guild.name}!`
+				log.aviso(
+					"logs",
+					`O canal de logs (${LOG_CHANNEL_ID}) não existe mais. Escolha outro no painel`
 				);
 				loggedMissingChannels.add(guild.id);
 			}
@@ -45,8 +47,9 @@ const sendLogContainer = async (guild, container) => {
 				.has(["SendMessages", "EmbedLinks"])
 		) {
 			if (!loggedPermissionErrors.has(guild.id)) {
-				console.log(
-					`[LOGS] Sem permissão para enviar logs no canal ${channel.name} (${guild.name})!`
+				log.aviso(
+					"logs",
+					`Sem permissão para enviar logs em #${channel.name}`
 				);
 				loggedPermissionErrors.add(guild.id);
 			}
@@ -61,15 +64,17 @@ const sendLogContainer = async (guild, container) => {
 	} catch (error) {
 		if (error.code === 50001) {
 			if (!loggedPermissionErrors.has(guild.id)) {
-				console.log(
-					`[LOGS] Sem acesso ao canal de logs no servidor ${guild.name}!`
+				log.aviso(
+					"logs",
+					`O bot não enxerga o canal de logs`
 				);
 				loggedPermissionErrors.add(guild.id);
 			}
 		} else if (error.code === 10003) {
 			if (!loggedMissingChannels.has(guild.id)) {
-				console.log(
-					`[LOGS] Canal de logs não encontrado no servidor ${guild.name}!`
+				log.aviso(
+					"logs",
+					`O canal de logs não existe mais. Escolha outro no painel`
 				);
 				loggedMissingChannels.add(guild.id);
 			}
@@ -112,8 +117,9 @@ const getAuditLogEntry = async (guild, type, alvoId) => {
 	try {
 		if (!guild?.members.me?.permissions.has("ViewAuditLog")) {
 			if (guild && !loggedAuditErrors.has(`${guild.id}_no_audit_permission`)) {
-				console.log(
-					`[LOGS] Sem permissão para acessar audit logs no servidor ${guild.name}!`
+				log.aviso(
+					"logs",
+					`Sem a permissão Ver Registro de Auditoria, as logs não mostram quem fez a ação`
 				);
 				loggedAuditErrors.add(`${guild.id}_no_audit_permission`);
 			}
@@ -494,7 +500,8 @@ module.exports = {
 				const marca = lerMarca(auditLogEntry.reason);
 				const reason = marca.motivo || "`Nenhum motivo fornecido`";
 				const autor = marca.autorID ? await member.client.users.fetch(marca.autorID).catch(() => executor) : executor;
-				console.log(
+				log.info(
+					"moderação",
 					`${member.user.tag} foi expulso por ${
 						autor?.tag || "`Desconhecido`"
 					}`
@@ -581,7 +588,8 @@ module.exports = {
 				auditLogEntry?.reason
 					? auditLogEntry.reason
 					: "`Nenhum motivo fornecido`";
-			console.log(
+			log.info(
+				"moderação",
 				`${ban.user.tag} foi banido${executor ? ` por ${executor.tag}` : ""}`
 			);
 			const container = new ContainerBuilder()
@@ -628,7 +636,8 @@ module.exports = {
 				ban.user.id
 			);
 			const executor = auditLogEntry ? auditLogEntry.executor : null;
-			console.log(
+			log.info(
+				"moderação",
 				`${ban.user.tag} foi desbanido${executor ? ` por ${executor.tag}` : ""}`
 			);
 			const container = new ContainerBuilder()
@@ -686,7 +695,8 @@ module.exports = {
 					auditLogEntry?.reason
 						? auditLogEntry.reason
 						: "Nenhum motivo fornecido";
-				console.log(
+				log.info(
+					"moderação",
 					`${newMember.user.tag} recebeu timeout${
 						executor ? ` por ${executor.tag}` : ""
 					}`
@@ -729,7 +739,7 @@ module.exports = {
 					container
 				);
 			} else if (timeoutAntes && !timeoutDepois) {
-				console.log(`${newMember.user.tag} teve o timeout removido`);
+				log.info("moderação", `${newMember.user.tag} teve o timeout removido`);
 				const container = new ContainerBuilder()
 					.setAccentColor(corLog("entrada"))
 					.addTextDisplayComponents((textDisplay) =>
@@ -826,7 +836,8 @@ module.exports = {
 					channel.id
 				);
 				const executor = auditLogEntry ? auditLogEntry.executor : null;
-				console.log(
+				log.info(
+					"servidor",
 					`Canal ${channel.name} foi criado${
 						executor ? ` por ${executor.tag}` : ""
 					}`
@@ -872,7 +883,8 @@ module.exports = {
 					channel.id
 				);
 				const executor = auditLogEntry ? auditLogEntry.executor : null;
-				console.log(
+				log.info(
+					"servidor",
 					`Canal ${channel.name || "Desconhecido"} foi deletado${
 						executor ? ` por ${executor.tag}` : ""
 					}`

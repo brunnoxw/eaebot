@@ -4,12 +4,12 @@
 	"description": "Bot de Discord com API e painel web para proteção, moderação, tickets, social e staff.",
 	"main": "src/index.js",
 	"scripts": {
-		"dev": "nodemon src/index.js",
+		"dev": "node src/terminal/dev.js --so-bot",
 		"start": "node src/index.js",
 		"dev:frontend": "cd src/dashboard/frontend && npm run dev",
 		"build:frontend": "cd src/dashboard/frontend && npm run build",
 		"start:frontend": "cd src/dashboard/frontend && npm start",
-		"dev:all": "concurrently --names \"🤖,🌐\" --name-color \"magenta,cyan\" --prefix-colors \"magenta,cyan\" \"cross-env FRONTEND_SEPARADO=true npm run dev\" \"npm run dev:frontend\"",
+		"dev:all": "node src/terminal/dev.js",
 		"install:frontend": "cd src/dashboard/frontend && npm install",
 		"install:all": "npm install && npm run install:frontend",
 		"check": "biome check --write .",
@@ -47,9 +47,6 @@
 		"re2-wasm": "^1.0.2"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "^1.9.4",
-		"concurrently": "^8.2.2",
-		"cross-env": "^7.0.3",
-		"nodemon": "^3.1.14"
+		"@biomejs/biome": "^1.9.4"
 	}
 }

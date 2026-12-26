@@ -1,3 +1,4 @@
+const { log } = require("../../terminal");
 const router = require("express").Router();
 const crypto = require("crypto");
 const { gerarToken } = require("../middlewares/jwtAuth");
@@ -106,7 +107,7 @@ router.get("/callback", async (req, res) => {
 
 	if (!acesso || !temAcessoAoPainel(acesso)) {
 		const motivo = acesso ? "sem_permissao" : "erro_permissoes";
-		console.warn(`[CALLBACK] ⛔ Acesso negado para ${usuario.username} (${usuario.id}): ${motivo}. Para liberar, coloque o ID em DEVS ou dê uma permissão em Permissões.`);
+		log.aviso("login", `Acesso negado para ${usuario.username} (${usuario.id}): ${motivo}. Para liberar, coloque o ID em DEVS ou dê uma permissão em Permissões.`);
 		const query = `?motivo=${motivo}&id=${usuario.id}`;
 		if (process.env.FRONTEND_SEPARADO === "true") {
 			const frontendUrl = (process.env.FRONTEND_URL || "http://localhost:3000").replace(/\/$/, "");
@@ -114,7 +115,7 @@ router.get("/callback", async (req, res) => {
 		}
 		return res.redirect(`/acesso-negado${query}`);
 	}
-	console.log("[CALLBACK] ✅ Usuário autorizado! Criando JWT...");
+	log.info("login", `${usuario.username} entrou no painel`);
 
 	const userData = {
 		id: usuario.id,

@@ -26,6 +26,7 @@ const textoBot = require("../utils/textos").registrar("Instagram", {
 	instagram__algo_deu_errado: "> {emoji:erro} Algo deu errado. Tente de novo.",
 });
 
+const { log } = require("../terminal");
 const crypto = require("node:crypto");
 const mongoose = require("mongoose");
 const { Events, LabelBuilder, MessageFlags, ModalBuilder, PermissionFlagsBits, TextInputBuilder, TextInputStyle } = require("discord.js");
@@ -220,7 +221,7 @@ async function publicarPost(client, canal, config, autor, membro, dados, arquivo
 		perfil.postsHoje += 1;
 		await perfil.save();
 	}
-	console.log(`[Instagram] Post ${postID} publicado por ${autor.username}`);
+	log.info("instagram", `${autor.username} publicou um post`);
 	return { enviada, postID };
 }
 

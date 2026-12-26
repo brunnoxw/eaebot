@@ -1,3 +1,4 @@
+const { log } = require("../terminal");
 const { Events } = require("discord.js");
 const { ehWhitelistGlobal } = require("../utils/whitelistGlobal");
 module.exports = {
@@ -16,7 +17,8 @@ module.exports = {
 			if (db.bots.acao_bot === "ban") {
 				membro.bannable
 					? membro.ban({ reason: "[Anti-Bots] Bot detectado." }).catch(() => {})
-					: console.log(
+					: log.aviso(
+							"proteção",
 							`Não consegui banir o bot: ${membro.user.username}(${membro.user.id})`
 						);
 			} else if (db.bots.acao_bot === "kick") {
@@ -24,7 +26,8 @@ module.exports = {
 					? membro
 							.kick({ reason: "[Anti-Bots] Bot detectado." })
 							.catch(() => {})
-					: console.log(
+					: log.aviso(
+							"proteção",
 							`Não consegui expulsar o bot: ${membro.user.username}(${membro.user.id})`
 						);
 			}
@@ -39,13 +42,15 @@ module.exports = {
 				if (db.anti_contas_fakes.acao === "ban") {
 					membro.bannable
 						? await membro.ban({ reason: razao }).catch(() => {})
-						: console.log(
+						: log.aviso(
+								"proteção",
 								`Não consegui banir conta fake: ${membro.user.username}(${membro.user.id})`
 							);
 				} else if (db.anti_contas_fakes.acao === "kick") {
 					membro.kickable
 						? await membro.kick({ reason: razao }).catch(() => {})
-						: console.log(
+						: log.aviso(
+								"proteção",
 								`Não consegui expulsar conta fake: ${membro.user.username}(${membro.user.id})`
 							);
 				}
@@ -77,11 +82,13 @@ module.exports = {
 						cargo_mute,
 						"[Anti-Raid] Reaplicado mute persistente."
 					);
-					console.log(
+					log.info(
+						"proteção",
 						`Reaplicado cargo de mute para ${membro.user.username}(${membro.user.id}), tempo restante: ${((duracao - tempoPassado) / 1000).toFixed(0)} segundos.`
 					);
 				} catch (e) {
-					console.log(
+					log.erro(
+						"proteção",
 						`Erro ao reaplicar mute em ${membro.user.username}(${membro.user.id}): ${e.message}`
 					);
 				}

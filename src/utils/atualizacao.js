@@ -1,3 +1,4 @@
+const { log } = require("../terminal");
 const pacote = require("../../package.json");
 const Bot = require("../database/models/bot");
 const { resposta } = require("./respostas");
@@ -75,7 +76,7 @@ function resumir(notas, max = 1500) {
 function avisarConsole() {
 	if (Date.now() - ultimoConsole < DIA) return;
 	ultimoConsole = Date.now();
-	console.log(`[ATUALIZAÇÃO] Versão ${estado.nova.versao} disponível (você usa a ${estado.atual}). Veja o que mudou: ${estado.nova.url}`);
+	log.info("atualização", `Versão ${estado.nova.versao} disponível (você usa a ${estado.atual}). Veja o que mudou: ${estado.nova.url}`);
 }
 
 async function avisarDm(client) {

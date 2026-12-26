@@ -1,3 +1,4 @@
+const { log } = require("../terminal");
 const { Events, AuditLogEvent } = require("discord.js");
 const { configPanela, panelaMembros } = require("../database/models/panela");
 const { enviarLogPanela } = require("../utils/logsPanela");
@@ -82,8 +83,9 @@ module.exports = {
 								roleID,
 								"Cargo protegido - readicionado automaticamente"
 							);
-							console.log(
-								`[Panela] Cargo ${roleID} readicionado ao usuário ${userID} (tipo: ${tipo})`
+							log.info(
+								"panela",
+								`Devolvi um cargo da panela para ${newMember.user.username} (${tipo})`
 							);
 							await enviarLogPanela(newMember.guild, {
 								tipo: "cargo_readicionado",
@@ -105,8 +107,9 @@ module.exports = {
 								roleID,
 								"Cargo adicionado sem autorização"
 							);
-							console.log(
-								`[Panela] Cargo ${roleID} removido do usuário ${userID} (não autorizado)`
+							log.info(
+								"panela",
+								`Tirei de ${newMember.user.username} um cargo dado sem autorização (${tipo})`
 							);
 							await enviarLogPanela(newMember.guild, {
 								tipo: "cargo_nao_autorizado",
@@ -150,8 +153,9 @@ module.exports = {
 								roleID,
 								"Verificação periódica - cargo não autorizado"
 							);
-							console.log(
-								`[Panela] Cargo ${roleID} removido do usuário ${memberID} (verificação periódica - não autorizado)`
+							log.info(
+								"panela",
+								`Tirei de ${member.user.username} um cargo dado sem autorização (${tipo})`
 							);
 							await enviarLogPanela(guild, { tipo: "cargo_nao_autorizado", membro: member.user, roleID, tipoPanela: tipo });
 						}
@@ -168,8 +172,9 @@ module.exports = {
 							registro.roleID,
 							"Verificação periódica - cargo ausente"
 						);
-						console.log(
-							`[Panela] Cargo ${registro.roleID} readicionado ao usuário ${registro.membroID} (verificação periódica)`
+						log.info(
+							"panela",
+							`Devolvi um cargo da panela para ${member.user.username} (${registro.tipo_panela})`
 						);
 						await enviarLogPanela(guild, { tipo: "cargo_readicionado", membro: member.user, roleID: registro.roleID, tipoPanela: registro.tipo_panela });
 					}

@@ -1,47 +1,32 @@
 const mongoose = require("mongoose");
 const path = require("path");
 const fs = require("fs");
-const RESET = "\x1b[0m";
-const AMARELO = "\x1b[33m";
-const VERDE = "\x1b[32m";
-const VERMELHO = "\x1b[31m";
-const erro = `${VERMELHO}[❌]${RESET}`;
-const ok = `${VERDE}[✅]${RESET}`;
-const destaque = (texto) => `${AMARELO}${texto}${RESET}`;
+const { log, passo, parar } = require("../terminal");
+let conectado = false;
+mongoose.connection.on("disconnected", () => conectado && log.aviso("banco", "A conexão com o banco caiu, tentando de novo"));
+mongoose.connection.on("reconnected", () => log.info("banco", "Conexão com o banco restabelecida"));
 mongoose.connection.on("error", (e) => {
-	const motivos = {
-		8000: "Credenciais inválidas",
-		ECONNREFUSED: "Falta de internet",
-	};
-	console.log(
-		`${erro} Erro ao conectar no Banco de Dados, motivo: ${destaque(motivos[e.code] || e.message)}.`
-	);
-	process.exit();
+	if (conectado) return log.erro("banco", "Erro na conexão com o banco", e);
+	parar({ sistema: "banco", etapa: "banco", titulo: "Não consegui conectar no banco", erro: e, tentarDeNovo: ![18, 8000].includes(e.code) });
 });
 const { opcoesTls } = require("./tls");
 
 function opcoesConexao() {
 	const tls = opcoesTls(process.env.DATABASE);
 	if (tls.erro) {
-		console.log(`${erro} ${tls.erro}`);
-		process.exit(1);
+		parar({ sistema: "banco", etapa: "banco", titulo: tls.erro });
 	}
-	if (tls.certificado) {
-		console.log(
-			`${ok} Banco de Dados com TLS (${destaque(path.basename(tls.certificado))}).`
-		);
-	}
+	if (tls.certificado) log.detalhe("banco", `Usando o certificado ${path.basename(tls.certificado)}`);
 	return { maxPoolSize: 10, ...tls.opcoes };
 }
 
 module.exports = async (client) => {
 	client.database = {};
+	passo("banco").andando("conectando");
 	await mongoose.connect(process.env.DATABASE, opcoesConexao()).catch((e) => {
-		console.log(
-			`${erro} Não foi possível conectar no Banco de Dados: ${destaque(e.message)}.`
-		);
-		process.exit(1);
+		parar({ sistema: "banco", etapa: "banco", titulo: "Não consegui conectar no banco", erro: e, tentarDeNovo: ![18, 8000].includes(e.code) });
 	});
+	conectado = true;
 	const modelsPath = path.join(__dirname, "models");
 	const models = fs
 		.readdirSync(path.join(__dirname, "models"))
@@ -52,19 +37,13 @@ module.exports = async (client) => {
 			for (const [key, modelClass] of Object.entries(model)) {
 				if (modelClass && modelClass.modelName) {
 					client.database[modelClass.modelName.toLowerCase()] = modelClass;
-					console.log(
-						`${ok} Modelo ${destaque(modelClass.modelName)} carregado.`
-					);
 				}
 			}
 		} else {
 			if (model && model.modelName) {
 				client.database[model.modelName.toLowerCase()] = model;
-				console.log(`${ok} Modelo ${destaque(model.modelName)} carregado.`);
 			}
 		}
 	}
-	console.clear();
-	console.log(`\n  eae${AMARELO}/bot${RESET}\n`);
-	console.log(`${ok} Banco de dados conectado.`);
+	passo("banco").ok(`${Object.keys(client.database).length} coleções`);
 };

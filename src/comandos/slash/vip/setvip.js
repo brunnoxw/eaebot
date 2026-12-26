@@ -1,3 +1,4 @@
+const { log } = require("../../../terminal");
 const textoBot = require("../../../utils/textos").registrar("VIP (setvip)", {
 	setvip_slash__sistema_vip_nao_esta: "{emoji:erro} **Sistema VIP não está configurado ou ativo neste servidor!**\n\n> Configure o sistema VIP primeiro usando `/config vip`",
 	setvip_slash__voce_nao_tem_permissao: "{emoji:erro} **Você não tem permissão para usar este comando!**\n\n> Apenas usuários com cargos autorizados podem gerenciar VIPs.",
@@ -208,8 +209,9 @@ module.exports = {
 						flags: MessageFlags.IsComponentsV2,
 						ephemeral: true,
 					});
-					console.log(
-						`[VIP] ${interaction.user.tag} atribuiu: ${tipoVip.nome} (${dias} dias) para ${vipTargetUser.tag}`
+					log.info(
+						"vip",
+						`${interaction.user.tag} deu ${tipoVip.nome} (${dias} dias) para ${vipTargetUser.tag}`
 					);
 				} catch (error) {
 					console.error("Erro no collector de VIP:", error);

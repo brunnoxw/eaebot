@@ -2,8 +2,16 @@ const fs = require("fs");
 const path = require("path");
 const { Events } = require("discord.js");
 require("../utils/functions");
+const { log, passo } = require("../terminal");
 module.exports = async (client) => {
   const basePath = path.join(__dirname, "../..");
+  passo("comandos").andando("carregando");
+  let passaram = true;
+  const falhou = (titulo, e) => {
+    passaram = false;
+    passo("comandos").falhou("erro ao carregar");
+    log.erro("comandos", titulo, e);
+  };
   try {
     const slashDir = path.join(basePath, "src", "comandos", "slash");
     const slashCategorias = fs.readdirSync(slashDir);
@@ -30,7 +38,6 @@ module.exports = async (client) => {
         const itemPath = path.join(contextDir, item);
         return fs.statSync(itemPath).isDirectory();
       });
-      let contextCount = 0;
       for (const categoria of contextCategorias) {
         const comandos = fs
           .readdirSync(path.join(contextDir, categoria))
@@ -43,16 +50,8 @@ module.exports = async (client) => {
             comando.__categoria = categoria;
             client.commands.set(comando.name, comando);
             arrayOfSlashCommands.push(comando);
-            contextCount++;
           }
         }
-      }
-      if (contextCount > 0) {
-        console.log(
-          `${ok} ${contextCount} comando${
-            contextCount > 1 ? "s" : ""
-          } de contexto carregado${contextCount > 1 ? "s" : ""}.`
-        );
       }
     }
 
@@ -61,19 +60,14 @@ module.exports = async (client) => {
         await client.guilds.cache
           .get(process.env.ID_SERVIDOR)
           .commands.set(arrayOfSlashCommands);
-        console.log(
-          `${ok} ${client.commands.size} comando${
-            client.commands.size > 1 ? "s" : ""
-          } (slash + context) carregado${client.commands.size > 1 ? "s" : ""}.`
-        );
+        if (passaram) passo("comandos").ok(`${client.commands.size} no Discord, ${client.mcommands.size} de prefixo`);
       } catch (e) {
-        console.log(
-          `${erro} Erro ao registrar comandos (slash + context): ${e.message}`
-        );
+        passo("comandos").falhou("não registrou no Discord");
+        log.erro("comandos", "Erro ao registrar os comandos no Discord", e);
       }
     });
   } catch (e) {
-    console.log(`${erro} Erro ao carregar comandos (slash): ${e.message}`);
+    falhou("Erro ao carregar os comandos de barra", e);
   }
   try {
     const msgDir = path.join(basePath, "src", "comandos", "message");
@@ -95,13 +89,7 @@ module.exports = async (client) => {
         }
       }
     }
-    console.log(
-      `${ok} ${client.mcommands.size} comando${
-        client.mcommands.size > 1 ? "s" : ""
-      } (msg) carregado${client.mcommands.size > 1 ? "s" : ""}.`
-    );
   } catch (e) {
-    console.log(e),
-      console.log(`${erro} Erro ao carregar comandos (msg): ${e.message}.`);
+    falhou("Erro ao carregar os comandos de prefixo", e);
   }
 };

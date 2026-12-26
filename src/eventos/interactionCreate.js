@@ -4,6 +4,7 @@ const {
   PermissionFlagsBits,
 } = require("discord.js");
 require("../utils/functions");
+const { log } = require("../terminal");
 const { slashAtivo } = require("../utils/configBot");
 const { ehDono } = require("../dashboard/rbac");
 module.exports = {
@@ -88,10 +89,7 @@ module.exports = {
       try {
         await cmd.run(client, interaction, args);
       } catch (err) {
-        console.log(
-          `${erro} Erro ao executar o comando /${destaque(cmd.name)}: ${err.message}`
-        );
-        console.error(err);
+        log.erro("comandos", `Erro ao executar /${cmd.name}`, err);
         const payload = {
           content: "Ocorreu um erro ao processar o comando.",
           ephemeral: true,
@@ -200,11 +198,7 @@ module.exports = {
       try {
         const command = client.commands.get(interaction.commandName);
         if (!command) {
-          console.log(
-            `${erro} Comando não encontrado para o menu de contexto: ${destaque(
-              interaction.commandName
-            )}`
-          );
+          log.erro("comandos", `Comando não encontrado para o menu de contexto: ${interaction.commandName}`);
           return interaction.reply({
             content: "Comando não encontrado.",
             ephemeral: true,
@@ -252,12 +246,7 @@ module.exports = {
 
         await command.run(client, interaction);
       } catch (err) {
-        console.log(
-          `${erro} Erro ao executar o comando ${destaque(
-            interaction.commandName
-          )}: ${err.message}`
-        );
-        console.error(err);
+        log.erro("comandos", `Erro ao executar ${interaction.commandName}`, err);
         const errorMessage = {
           content: "Ocorreu um erro ao processar o comando.",
           ephemeral: true,

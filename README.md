@@ -109,7 +109,7 @@ cp src/dashboard/frontend/.env.example src/dashboard/frontend/.env.local
 npm run dev:all
 ```
 
-O painel abre em `http://localhost:3000`. Entre com uma conta listada em `DEVS`, libere a equipe em **Permissões** e ligue os sistemas no **Início**.
+O terminal mostra cada parte iniciando e avisa quando estiver tudo certo. O painel abre em `http://localhost:3000`. Entre com uma conta listada em `DEVS`, libere a equipe em **Permissões** e ligue os sistemas no **Início**.
 
 ## Configuração
 
@@ -166,6 +166,8 @@ npm run build:frontend
 Suas configurações ficam no banco e no `.env.local`, que não são alterados. Veja se o `.env.example` ganhou alguma variável nova.
 
 ## Problemas comuns
+
+Quando algo falha, o terminal mostra o motivo, como resolver e em qual arquivo foi. Para ver tudo o que o bot faz por dentro, rode `npm run dev:all -- --verbose`.
 
 <details>
 <summary><strong>"Acesso negado" depois do login</strong></summary>

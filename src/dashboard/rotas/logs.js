@@ -1,3 +1,4 @@
+const { log } = require("../../terminal");
 const express = require("express");
 const { ChannelType, PermissionFlagsBits } = require("discord.js");
 const { marcarAcaoBot } = require("../../utils/antinuke");
@@ -642,8 +643,9 @@ router.post("/api/logs/auto-setup", forceAuth, async (req, res) => {
 		servidor.markModified("protecao.logs_servidor");
 		await servidor.save();
 
-		console.log(
-			`[LOGS] Setup automático (${modo}) em ${guild.name}: ${criados.length} canais criados, ${apagadosIds.size} apagados`
+		log.info(
+			"logs",
+			`Setup automático (${modo}) em ${guild.name}: ${criados.length} canais criados, ${apagadosIds.size} apagados`
 		);
 		res.json({
 			success: true,
