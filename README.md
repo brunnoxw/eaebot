@@ -15,7 +15,7 @@ Proteção anti-nuke, moderação, tickets, sistemas sociais, VIP, staff e um ed
 [![discord.js](https://img.shields.io/badge/discord.js-14-0a0a0a?style=flat-square&logo=discord&logoColor=white)](https://discord.js.org/)
 [![Next.js](https://img.shields.io/badge/Next.js-15-0a0a0a?style=flat-square&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
 [![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose%208-0a0a0a?style=flat-square&logo=mongodb&logoColor=white)](https://mongoosejs.com/)
-[![Licença](https://img.shields.io/badge/licença-ISC-0a0a0a?style=flat-square)](LICENSE)
+[![Licença](https://img.shields.io/badge/licença-eaebot-0a0a0a?style=flat-square)](LICENSE)
 
 </div>
 
@@ -214,4 +214,4 @@ Inicie com `ENVIAR_EMOJIS_APP=true` ou envie os arquivos pela página **Emojis**
 
 ## Licença
 
-ISC. Veja [LICENSE](LICENSE).
+Pode usar e modificar de graça. Se publicar no GitHub um projeto feito a partir do eaebot, mencione este repositório com link direto no começo do README. Cópias não são toleradas. Veja [LICENSE](LICENSE).

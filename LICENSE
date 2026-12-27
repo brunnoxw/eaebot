@@ -1,15 +1,33 @@
-ISC License
+Licença do eaebot
 
-Copyright (c) 2025 nnstudio
+Repositório original: https://github.com/brunnoxw/eaebot
 
-Permission to use, copy, modify, and/or distribute this software for any
-purpose with or without fee is hereby granted, provided that the above
-copyright notice and this permission notice appear in all copies.
+Você pode, de graça:
 
-THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
-WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
-MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
-ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
-WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
-ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
-OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+- usar o eaebot no seu servidor, inclusive para fins comerciais;
+- ler, estudar e modificar o código para o seu uso;
+- publicar no GitHub um projeto modificado, feito a partir do eaebot, desde
+  que siga a regra de menção abaixo.
+
+Menção obrigatória:
+
+Todo projeto publicado no GitHub que use código do eaebot, inteiro ou em
+parte, precisa dizer no começo do README que é baseado no eaebot, com link
+direto para o repositório original.
+
+Cópias não são toleradas:
+
+É proibido publicar no GitHub cópias do eaebot sem mudanças próprias
+relevantes. Trocar só nome, imagens, cores ou textos conta como cópia. A
+menção ao repositório original não libera a publicação de cópias.
+
+Forks feitos pelo botão do próprio GitHub seguem os termos do GitHub e podem
+ser usados para enviar melhorias ao projeto original.
+
+Quem descumprir estas regras perde a permissão de usar e publicar o eaebot.
+
+Quem receber o eaebot, modificado ou não, recebe junto esta licença e precisa
+mantê-la.
+
+O eaebot é entregue como está, sem garantia de nenhum tipo. Os autores não
+respondem por danos ou perdas causados pelo uso dele.

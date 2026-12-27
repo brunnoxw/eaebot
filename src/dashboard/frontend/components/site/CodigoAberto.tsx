@@ -19,7 +19,7 @@ const LIBERDADES = [
 
 export function CodigoAberto() {
 	return (
-		<Secao id="instalar" titulo="Leva pra casa." texto="O código é aberto e a licença é ISC: pode usar, mudar e compartilhar.">
+		<Secao id="instalar" titulo="Leva pra casa." texto="O código está aí para você usar e mudar do seu jeito. Se postar no GitHub, mencione o repositório original. Cópia não vale.">
 			<ol className="grid border border-border lg:grid-cols-3">
 				{PASSOS.map((p, i) => (
 					<li key={p.titulo} className="min-w-0 border-b border-border p-5 last:border-b-0 sm:p-7 lg:border-b-0 lg:border-r lg:last:border-r-0">
